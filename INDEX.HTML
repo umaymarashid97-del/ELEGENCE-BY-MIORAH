@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Purple Pro Store</title>
+
+<style>
+body{
+  margin:0;
+  font-family:Arial;
+  background:#f6f0ff;
+}
+
+/* HEADER */
+header{
+  background:linear-gradient(90deg,#3b0a57,#7b2cbf);
+  color:white;
+  padding:15px;
+  text-align:center;
+  font-size:22px;
+}
+
+/* ADMIN */
+.admin{
+  background:white;
+  margin:10px;
+  padding:10px;
+  border-radius:10px;
+}
+
+/* INPUTS */
+input{
+  width:95%;
+  padding:8px;
+  margin:5px 0;
+}
+
+/* BUTTON */
+button{
+  background:#5a189a;
+  color:white;
+  border:none;
+  padding:10px;
+  width:100%;
+  border-radius:8px;
+  margin-top:5px;
+}
+
+/* CATEGORIES */
+.cat{
+  display:flex;
+  justify-content:center;
+  gap:10px;
+  margin:10px;
+}
+
+.cat button{
+  width:auto;
+  padding:8px 12px;
+  border-radius:20px;
+}
+
+/* PRODUCTS */
+.container{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+  gap:15px;
+  padding:20px;
+}
+
+.card{
+  background:white;
+  padding:10px;
+  border-radius:10px;
+  text-align:center;
+}
+
+.card img{
+  width:100%;
+  height:150px;
+  object-fit:cover;
+  border-radius:10px;
+}
+
+/* CART */
+.cart{
+  position:fixed;
+  right:0;
+  top:0;
+  width:280px;
+  height:100%;
+  background:white;
+  padding:10px;
+  overflow:auto;
+  box-shadow:-2px 0 10px rgba(0,0,0,0.2);
+}
+</style>
+</head>
+
+<body>
+
+<header>💜 My Purple Pro Store</header>
+
+<!-- ADMIN PANEL -->
+<div class="admin">
+<h3>➕ Add Product (Admin)</h3>
+
+<input id="name" placeholder="Product Name">
+<input id="price" placeholder="Price">
+<input id="img" placeholder="Image URL">
+
+<button onclick="addProduct()">Add Product</button>
+</div>
+
+<!-- CATEGORIES -->
+<div class="cat">
+<button onclick="filter('all')">All</button>
+<button onclick="filter('floral')">Floral</button>
+<button onclick="filter('industrial')">Industrial</button>
+<button onclick="filter('luxury')">Luxury</button>
+</div>
+
+<!-- PRODUCTS -->
+<div class="container" id="products"></div>
+
+<!-- CART -->
+<div class="cart">
+<h3>🛒 Cart</h3>
+<div id="cart"></div>
+
+<h4>Total: Rs <span id="total">0</span></h4>
+
+<button onclick="checkout()">Checkout WhatsApp</button>
+</div>
+
+<script>
+
+let products = [];
+let cart = [];
+let currentFilter = "all";
+
+/* ADD PRODUCT */
+function addProduct(){
+  let name = document.getElementById("name").value;
+  let price = document.getElementById("price").value;
+  let img = document.getElementById("img").value;
+
+  products.push({
+    name:name,
+    price:price,
+    img:img,
+    category:"floral"
+  });
+
+  render();
+}
+
+/* FILTER */
+function filter(cat){
+  currentFilter = cat;
+  render();
+}
+
+/* SHOW PRODUCTS */
+function render(){
+  let box = document.getElementById("products");
+  box.innerHTML = "";
+
+  products.forEach((p,i)=>{
+
+    if(currentFilter !== "all" && p.category !== currentFilter) return;
+
+    box.innerHTML += `
+      <div class="card">
+        <img src="${p.img}">
+        <h4>${p.name}</h4>
+        <p>Rs ${p.price}</p>
+        <button onclick="addCart(${i})">Add to Cart</button>
+      </div>
+    `;
+  });
+
+  renderCart();
+}
+
+/* CART */
+function addCart(i){
+  cart.push(products[i]);
+  renderCart();
+}
+
+function renderCart(){
+  let box = document.getElementById("cart");
+  let total = 0;
+
+  box.innerHTML = "";
+
+  cart.forEach(i=>{
+    total += Number(i.price);
+    box.innerHTML += `<p>${i.name} - Rs ${i.price}</p>`;
+  });
+
+  document.getElementById("total").innerText = total;
+}
+
+/* CHECKOUT */
+function checkout(){
+  let msg = "🛍 Order:%0A";
+  let total = 0;
+
+  cart.forEach(i=>{
+    msg += i.name + " - Rs " + i.price + "%0A";
+    total += Number(i.price);
+  });
+
+  msg += "%0ATotal: Rs " + total;
+
+  let phone = "923290601027"; // change your number
+
+  window.open("https://wa.me/" + phone + "?text=" + msg, "_blank");
+}
+
+</script>
+
+</body>
+</html>
